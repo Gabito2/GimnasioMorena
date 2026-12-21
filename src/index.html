@@ -26,6 +26,21 @@
   <!-- add to homescreen for ios -->
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+
+  <!-- Fondo oscuro desde el primer byte: evita el flash blanco entre el splash
+       nativo y el primer renderizado de Angular. -->
+  <style>
+    html,
+    body {
+      background: #08080a;
+    }
+
+    app-root:empty {
+      display: block;
+      min-height: 100vh;
+      background: #08080a;
+    }
+  </style>
 </head>
 
 <body>

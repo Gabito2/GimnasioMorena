@@ -19,7 +19,7 @@ ion-toolbar .anio {
 
 /* ====== Buscador ====== */
 ion-searchbar {
-  padding-bottom: 0;
+  padding: 10px 16px 14px;
 }
 
 ion-content > ion-list,
@@ -35,11 +35,10 @@ ion-content > ion-list[inset] {
 
 /* ====== Grid de tarjetas de socio ====== */
 .grid-socios {
-  --grid-gap: 12px;
   display: grid;
   grid-template-columns: 1fr;
-  gap: var(--grid-gap);
-  padding: 4px 16px 100px;
+  gap: 14px;
+  padding: 2px 16px 100px;
 }
 
 @media (min-width: 580px) {
@@ -49,25 +48,33 @@ ion-content > ion-list[inset] {
 }
 
 .tarjeta-socio {
-  position: relative;
   display: flex;
-  align-items: stretch;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   width: 100%;
   text-align: left;
   color: var(--gm-texto);
   background: var(--gm-grad-card);
   border-radius: var(--gm-radio-lg);
   border: 1px solid var(--gm-card-border);
+  border-left: 4px solid var(--gm-card-border-2);
   box-shadow: var(--gm-sombra-1);
-  padding: 14px 12px 14px 14px;
-  overflow: hidden;
+  padding: 14px 16px;
   transition:
     transform var(--gm-trans),
     border-color var(--gm-trans),
-    box-shadow var(--gm-trans),
-    background var(--gm-trans);
+    box-shadow var(--gm-trans);
   -webkit-tap-highlight-color: transparent;
   appearance: none;
+
+  &.pagado {
+    border-left-color: var(--ion-color-success);
+  }
+
+  &.pendiente {
+    border-left-color: var(--ion-color-warning);
+  }
 
   &:active {
     transform: scale(0.992);
@@ -79,142 +86,37 @@ ion-content > ion-list[inset] {
     outline-offset: 2px;
   }
 
-  /* Badge de estado: arriba a la izquierda, zona libre junto al avatar */
-  .status-tag {
-    position: absolute;
-    top: 8px;
-    left: 8px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 30px;
-    height: 30px;
-    border-radius: 9px;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid var(--gm-card-border);
-    font-size: 16px;
-
-    .estado-verde & {
-      background: var(--gm-tinte-verde);
-      border-color: rgba(74, 222, 128, 0.32);
-      color: var(--ion-color-success);
-      box-shadow: 0 0 12px -2px rgba(74, 222, 128, 0.55);
-    }
-
-    .estado-amarillo & {
-      background: var(--gm-tinte-naranja);
-      border-color: rgba(251, 146, 60, 0.32);
-      color: var(--ion-color-warning);
-      box-shadow: 0 0 12px -2px rgba(251, 146, 60, 0.55);
-    }
-
-    .estado-rojo & {
-      background: var(--gm-tinte-rojo);
-      border-color: rgba(248, 113, 113, 0.32);
-      color: var(--ion-color-danger);
-      box-shadow: 0 0 12px -2px rgba(248, 113, 113, 0.55);
-    }
-  }
-
-  /* Avatar de iniciales dorado */
-  .avatar {
-    flex: 0 0 auto;
-    width: 52px;
-    height: 52px;
-    border-radius: var(--gm-radio);
-    background: var(--gm-grad-oro-suave);
-    box-shadow: inset 0 0 0 1px var(--gm-acento-borde), var(--gm-glow-oro);
-    color: var(--ion-color-primary);
-    font-weight: 800;
-    font-size: 18px;
-    letter-spacing: 0.01em;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-family: var(--ion-font-family);
-  }
-
-  .cuerpo {
-    flex: 1 1 auto;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    min-width: 0;
-    padding-left: 14px;
-  }
-
-  /* El nombre se muestra completo: si no entra, baja de línea. */
   .nombre {
-    font-size: 16.5px;
-    font-weight: 700;
-    letter-spacing: -0.022em;
-    color: var(--gm-texto);
+    flex: 1;
     min-width: 0;
-    white-space: normal;
+    color: var(--gm-texto);
+    font-size: 15px;
+    font-weight: 700;
     overflow-wrap: anywhere;
   }
 
-  .linea {
-    font-size: 12.5px;
-    color: var(--gm-texto-suave);
-
-    .estado-bule {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      color: var(--ion-color-success);
-      font-weight: 600;
-
-      &::before {
-        content: '';
-        width: 6px;
-        height: 6px;
-        border-radius: 50%;
-        background: var(--ion-color-success);
-        box-shadow: 0 0 10px -1px rgba(74, 222, 128, 0.8);
-      }
-    }
-
-    .ultimo {
-      color: var(--gm-texto-suave);
-    }
-
-    .sin-pago {
-      color: var(--gm-texto-tenue);
-      font-style: italic;
-    }
-  }
-
-  .abrir {
-    flex: 0 0 auto;
-    display: flex;
+  .estado-pago {
+    display: inline-flex;
     align-items: center;
-    justify-content: center;
-    width: 34px;
-    height: 34px;
-    margin-left: auto;
-    border-radius: 11px;
-    background: rgba(255, 255, 255, 0.05);
-    color: var(--gm-texto-tenue);
-    font-size: 18px;
-    transition:
-      background var(--gm-trans),
-      color var(--gm-trans),
-      transform var(--gm-trans);
+    flex: 0 0 auto;
+    gap: 6px;
+    padding: 7px 10px;
+    border: 1px solid var(--gm-card-border-2);
+    border-radius: 999px;
+    background: var(--gm-tinte-naranja);
+    color: var(--ion-color-warning);
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
 
-    &:hover {
-      background: rgba(255, 255, 255, 0.09);
-      color: var(--gm-texto-suave);
+    ion-icon {
+      font-size: 15px;
     }
 
-    &:active {
-      transform: scale(0.9);
-    }
-
-    @media (max-width: 420px) {
-      /* en pantallas muy estrechas le damos un hueco extra para que no roce al badge */
-      margin-left: auto;
-      padding-left: 4px;
+    &.pagado {
+      border-color: rgba(74, 222, 128, 0.32);
+      background: var(--gm-tinte-verde);
+      color: var(--ion-color-success);
     }
   }
 }
@@ -304,11 +206,35 @@ ion-content > ion-list[inset] {
 }
 
 /* ====== Grilla de meses ====== */
+.selector-meses {
+  padding: 2px 0 20px;
+}
+
+.meses-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 16px 8px;
+
+  h2 {
+    margin: 0;
+    color: var(--gm-texto);
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  span {
+    color: var(--gm-texto-suave);
+    font-size: 12px;
+  }
+}
+
 .grilla-meses {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 8px;
-  padding: 6px 12px 4px;
+  padding: 4px 12px;
 }
 
 .mes {
@@ -319,7 +245,8 @@ ion-content > ion-list[inset] {
   align-items: center;
   justify-content: center;
   gap: 2px;
-  padding: 16px 4px 12px;
+  min-height: 72px;
+  padding: 12px 4px;
   border: 1px solid var(--gm-card-border);
   border-radius: var(--gm-radio);
   background: rgba(255, 255, 255, 0.03);
@@ -347,10 +274,17 @@ ion-content > ion-list[inset] {
     letter-spacing: -0.01em;
   }
 
-  .anio-mini {
+  .estado-mini {
     font-size: 10px;
-    font-weight: 500;
-    color: var(--gm-texto-tenue);
+    font-weight: 600;
+
+    &.pagado {
+      color: var(--ion-color-success);
+    }
+
+    &.actual {
+      color: var(--gm-oro-1);
+    }
   }
 
   .check {
@@ -382,9 +316,6 @@ ion-content > ion-list[inset] {
       color: var(--ion-color-success);
     }
 
-    .anio-mini {
-      color: rgba(74, 222, 128, 0.7);
-    }
   }
 
   /* mes en curso ya cobrado: el verde manda, el anillo dorado lo distingue */
@@ -399,76 +330,45 @@ ion-content > ion-list[inset] {
   }
 }
 
-/* ====== Ayuda bajo la grilla ====== */
-.ayuda {
-  margin: 12px 20px 4px;
-  font-size: 12.5px;
-  line-height: 1.55;
-  color: var(--gm-texto-suave);
-
-  .resumen-pagos {
-    display: block;
-    margin-top: 3px;
-    color: var(--gm-texto);
-    font-weight: 600;
-  }
-}
-
-/* ====== Historial completo ====== */
-.historial {
-  margin: 16px 16px 12px;
-  border-radius: var(--gm-radio-lg);
-  border: 1px solid var(--gm-card-border);
-  background: rgba(255, 255, 255, 0.02);
-  overflow: hidden;
-}
-
-.historial-cabecera {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 12px 14px;
-  border-bottom: 1px solid var(--gm-card-border);
-  background: rgba(255, 255, 255, 0.02);
-
-  ion-icon {
-    font-size: 16px;
-    color: var(--ion-color-primary);
-  }
-}
-
-.historial-titulo {
-  margin: 0;
-  font-size: 13.5px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: var(--gm-texto);
-}
-
-.historial-empty {
-  margin: 0;
-  padding: 14px;
-  font-size: 12.5px;
-  color: var(--gm-texto-tenue);
-  text-align: center;
-}
-
-.lista-pagos {
+/* ====== Leyenda y ayuda ====== */
+.leyenda-meses {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  padding: 12px 14px;
+  justify-content: center;
+  gap: 8px 16px;
+  padding: 10px 16px 0;
+  color: var(--gm-texto-suave);
+  font-size: 11px;
+
+  span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
 }
 
-.pago-pill {
-  display: inline-flex;
-  align-items: center;
-  padding: 6px 13px;
-  border-radius: 999px;
-  background: var(--gm-tinte-verde);
-  border: 1px solid rgba(74, 222, 128, 0.28);
-  color: var(--ion-color-success);
-  font-size: 12.5px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
+.marca {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--gm-card-border-2);
+
+  &.pagado {
+    background: var(--ion-color-success);
+  }
+
+  &.actual {
+    background: var(--gm-oro-1);
+  }
+
+  &.futuro {
+    opacity: 0.4;
+  }
+}
+
+.ayuda {
+  margin: 10px 20px 4px;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--gm-texto-suave);
 }

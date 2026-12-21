@@ -4,10 +4,10 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
+<ion-content [fullscreen]="true" appCerrarTeclado>
   <!-- ================= Listado de socios ================= -->
   <ion-searchbar
-    placeholder="Buscar socio"
+    placeholder="Buscar por nombre"
     [debounce]="150"
     (ionInput)="onBusqueda($event)"
   ></ion-searchbar>
@@ -23,45 +23,15 @@
         <button
           type="button"
           class="gm-animar tarjeta-socio"
-          [class.estado-verde]="p.pagoMesActual"
-          [class.estado-amarillo]="!p.pagoMesActual && p.pagoAnioVisto"
-          [class.estado-rojo]="!p.pagoAnioVisto"
+          [class.pagado]="p.pagoMesActual"
+          [class.pendiente]="!p.pagoMesActual"
           (click)="seleccionar(p.id)"
-          [attr.aria-label]="p.nombre + ', ' + (p.pagoMesActual ? 'al día' : (p.pagoAnioVisto ? 'sin pagar este mes' : 'sin pagos este año'))"
+          [attr.aria-label]="p.nombre + ', ' + (p.pagoMesActual ? 'al día' : 'pendiente de pago')"
         >
-          <!-- indicador de estado por encima del borde superior derecho -->
-          <span class="status-tag" aria-hidden="true">
-            @if (p.pagoMesActual) {
-              <ion-icon name="checkmark-circle"></ion-icon>
-            } @else if (p.pagoAnioVisto) {
-              <ion-icon name="time-outline"></ion-icon>
-            } @else {
-              <ion-icon name="alert-circle-outline"></ion-icon>
-            }
-          </span>
-
-          <!-- avatar de iniciales -->
-          <span class="avatar" aria-hidden="true">
-            {{ p.nombre.charAt(0) }}{{ p.nombre.trim().split(/\s+/).slice(-1)[0].charAt(0) }}
-          </span>
-
-          <span class="cuerpo">
-            <span class="nombre">
-              {{ p.nombre }}
-            </span>
-            <span class="linea">
-              @if (p.pagoMesActual) {
-                <span class="estado-bule">Cuota de este mes pagada</span>
-              } @else if (p.pagoAnioVisto) {
-                <span class="ultimo">{{ textoUltimoPago(p) }}</span>
-              } @else {
-                <span class="sin-pago">Sin pagos este año</span>
-              }
-            </span>
-          </span>
-
-          <span class="abrir" aria-label="Ver meses">
-            <ion-icon name="chevron-forward-outline" aria-hidden="true"></ion-icon>
+          <span class="nombre">{{ p.nombre }}</span>
+          <span class="estado-pago" [class.pagado]="p.pagoMesActual">
+            <ion-icon [name]="p.pagoMesActual ? 'checkmark-circle' : 'time-outline'" aria-hidden="true"></ion-icon>
+            {{ p.pagoMesActual ? 'Al día' : 'Pendiente' }}
           </span>
         </button>
       }
@@ -73,8 +43,8 @@
     <ion-modal
       [isOpen]="true"
       (didDismiss)="cerrarSocio()"
-      [initialBreakpoint]="0.9"
-      [breakpoints]="[0, 0.9]"
+      [initialBreakpoint]="0.5"
+      [breakpoints]="[0, 0.5, 0.9]"
     >
       <ng-template>
         <ion-header>
@@ -97,7 +67,7 @@
           </ion-toolbar>
         </ion-header>
 
-        <ion-content>
+        <ion-content appCerrarTeclado>
           <!-- cabecera de socio -->
           <div class="cabecera-socio gm-animar">
             <span class="avatar" aria-hidden="true">
@@ -125,55 +95,47 @@
             }
           </div>
 
-          <!-- grilla de meses -->
-          <div class="grilla-meses">
-            @for (mes of mesesDelAnio(); track mes.clave) {
-              <button
-                type="button"
-                class="mes gm-animar"
-                [class.pagado]="estaPagado(mes.clave)"
-                [class.actual]="mes.actual"
-                [class.futuro]="mes.futuro"
-                [disabled]="mes.futuro"
-                (click)="togglePago(mes, !estaPagado(mes.clave))"
-                [attr.aria-label]="'Marcar pago de ' + mes.nombre + (estaPagado(mes.clave) ? ' (quitar)' : '')"
-                [attr.aria-pressed]="estaPagado(mes.clave)"
-              >
-                @if (estaPagado(mes.clave)) {
-                  <ion-icon class="check" name="checkmark-circle" aria-hidden="true"></ion-icon>
-                }
-                <span class="nombre">{{ mes.corto }}</span>
-                <span class="anio-mini">{{ anio() }}</span>
-              </button>
-            }
-          </div>
-
-          <p class="ayuda" aria-live="polite">
-            Tocá un mes para marcar el pago. Tocá de nuevo para quitarlo.
-            @if (mesesPagadosAnio().length > 0) {
-              <span class="resumen-pagos">
-                Pagó {{ mesesPagadosAnio().length }}
-                {{ mesesPagadosAnio().length === 1 ? 'mes' : 'meses' }} en {{ anio() }}:
-                {{ nombresMesesPagados() }}.
-              </span>
-            }
-          </p>
-
-          <!-- historial -->
-          <div class="historial gm-animar">
-            <div class="historial-cabecera">
-              <ion-icon name="wallet-outline" aria-hidden="true"></ion-icon>
-              <h2 class="historial-titulo">Historial completo</h2>
+          <div class="selector-meses">
+            <div class="meses-cabecera">
+              <h2>Meses abonados</h2>
+              <span>{{ mesesPagadosAnio().length }} de 12 pagos</span>
             </div>
-            @if (s.mesesPagados.length === 0) {
-              <p class="historial-empty">{{ s.nombre }} todavía no tiene meses pagados registrados.</p>
-            } @else {
-              <div class="lista-pagos" aria-label="Meses pagados">
-                @for (clave of s.mesesPagados; track clave) {
-                  <span class="pago-pill">{{ nombreMes(clave) }} {{ clave.slice(0, 4) }}</span>
-                }
-              </div>
-            }
+
+            <div class="grilla-meses">
+              @for (mes of mesesDelAnio(); track mes.clave) {
+                <button
+                  type="button"
+                  class="mes gm-animar"
+                  [class.pagado]="estaPagado(mes.clave)"
+                  [class.actual]="mes.actual"
+                  [class.futuro]="mes.futuro"
+                  [disabled]="mes.futuro"
+                  (click)="togglePago(mes, !estaPagado(mes.clave))"
+                  [attr.aria-label]="(estaPagado(mes.clave) ? 'Quitar pago de ' : 'Marcar pago de ') + mes.nombre"
+                  [attr.aria-pressed]="estaPagado(mes.clave)"
+                >
+                  @if (estaPagado(mes.clave)) {
+                    <ion-icon class="check" name="checkmark-circle" aria-hidden="true"></ion-icon>
+                  }
+                  <span class="nombre">{{ mes.corto }}</span>
+                  @if (estaPagado(mes.clave)) {
+                    <span class="estado-mini pagado">Pagado</span>
+                  } @else if (mes.actual) {
+                    <span class="estado-mini actual">Mes actual</span>
+                  }
+                </button>
+              }
+            </div>
+
+            <div class="leyenda-meses" aria-label="Significado de los estados">
+              <span><i class="marca pagado" aria-hidden="true"></i>Abonado</span>
+              <span><i class="marca actual" aria-hidden="true"></i>Mes actual</span>
+              <span><i class="marca futuro" aria-hidden="true"></i>Futuro</span>
+            </div>
+
+            <p class="ayuda" aria-live="polite">
+              Tocá un mes para marcar el pago. Tocá de nuevo para quitarlo.
+            </p>
           </div>
         </ion-content>
       </ng-template>

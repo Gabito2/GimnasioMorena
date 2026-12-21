@@ -3,7 +3,7 @@
 
 /**
  * Gym Morena — Tema institucional OSCURO · PREMIUM
- * Base casi negra con superficies estratificadas + acento dorado.
+ * Base grafito con superficies diferenciadas + acento dorado.
  * La jerarquía la construyen el contraste, el espacio, la luz (glow suave)
  * y el borde fino (hairline). Sin ruido: un solo acento, el dorado.
  */
@@ -97,14 +97,14 @@
   /* ---------- Superficies (siempre oscuras, estratificadas) ---------- */
   --ion-text-color: #f7f7f8;
   --ion-text-color-rgb: 247, 247, 248;
-  --ion-background-color: #08080a;
-  --ion-background-color-rgb: 8, 8, 10;
-  --ion-card-background: #121216;
-  --ion-item-background: #121216;
+  --ion-background-color: #151515;
+  --ion-background-color-rgb: 21, 21, 21;
+  --ion-card-background: #222222;
+  --ion-item-background: #222222;
   --ion-toolbar-background: transparent;
-  --ion-tab-bar-background: rgba(10, 10, 13, 0.86);
-  --ion-overlay-background-color: #16161b;
-  --ion-border-color: rgba(255, 255, 255, 0.07);
+  --ion-tab-bar-background: rgba(18, 18, 18, 0.96);
+  --ion-overlay-background-color: #242424;
+  --ion-border-color: rgba(255, 255, 255, 0.12);
 
   /* ---------- Tipografía ---------- */
   --ion-font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -114,13 +114,13 @@
      ============================================================ */
 
   /* --- Superficies --- */
-  --gm-bg: #08080a;
-  --gm-bg-2: #0e0e12;
-  --gm-card-bg: #121216;
-  --gm-card-bg-2: #17171d;
-  --gm-glass: rgba(12, 12, 16, 0.72);
-  --gm-card-border: rgba(255, 255, 255, 0.07);
-  --gm-card-border-2: rgba(255, 255, 255, 0.13);
+  --gm-bg: #151515;
+  --gm-bg-2: #1c1c1c;
+  --gm-card-bg: #222222;
+  --gm-card-bg-2: #2a2a2a;
+  --gm-glass: rgba(20, 20, 20, 0.94);
+  --gm-card-border: rgba(255, 255, 255, 0.1);
+  --gm-card-border-2: rgba(255, 255, 255, 0.18);
 
   /* --- Dorado: tintes, degradados y luz --- */
   --gm-oro-1: #f7d33c;
@@ -132,7 +132,7 @@
 
   --gm-grad-oro: linear-gradient(135deg, #f7d33c 0%, #eab308 46%, #c08407 100%);
   --gm-grad-oro-suave: linear-gradient(140deg, rgba(234, 179, 8, 0.18) 0%, rgba(234, 179, 8, 0.05) 100%);
-  --gm-grad-card: linear-gradient(163deg, #1a1a20 0%, #141419 46%, #101014 100%);
+  --gm-grad-card: linear-gradient(163deg, #292929 0%, #232323 46%, #202020 100%);
   --gm-grad-brillo: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.14) 22%, rgba(255, 255, 255, 0.14) 78%, transparent);
   /* Alias histórico */
   --gm-gradiente: var(--gm-grad-oro);
@@ -149,7 +149,7 @@
   --gm-tinte-verde: rgba(74, 222, 128, 0.12);
   --gm-tinte-naranja: rgba(251, 146, 60, 0.13);
   --gm-tinte-rojo: rgba(248, 113, 113, 0.12);
-  --gm-tinte-neutro: rgba(255, 255, 255, 0.05);
+  --gm-tinte-neutro: rgba(255, 255, 255, 0.09);
 
   /* --- Radios --- */
   --gm-radio: 14px;
@@ -158,8 +158,8 @@
 
   /* --- Texto --- */
   --gm-texto: #f7f7f8;
-  --gm-texto-suave: #a0a0ab;
-  --gm-texto-tenue: #6d6d78;
+  --gm-texto-suave: #c2c2c2;
+  --gm-texto-tenue: #a3a3a3;
   --gm-texto-invertido: #0a0a0b;
 
   /* --- Movimiento --- */

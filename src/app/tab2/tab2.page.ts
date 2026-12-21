@@ -13,6 +13,9 @@ import {
   personRemoveOutline,
 } from 'ionicons/icons';
 import { GymService, Persona, PersonaConEstado, EstadoCuota } from '../services/gym.service';
+import { HapticsService } from '../services/haptics.service';
+import { CerrarTecladoDirective } from '../directives/cerrar-teclado.directive';
+import { SiguienteCampoDirective } from '../directives/siguiente-campo.directive';
 
 type Filtro = 'todos' | 'al-dia' | 'por-vencer' | 'vencido';
 
@@ -26,11 +29,13 @@ const MESES_CORTOS = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'S
     IonHeader, IonToolbar, IonTitle, IonContent, IonSearchbar, IonSegment, IonSegmentButton, IonLabel,
     IonItem, IonList, IonIcon, IonButton, IonAlert,
     IonFab, IonFabButton, IonModal, IonButtons, IonInput, IonText,
+    CerrarTecladoDirective, SiguienteCampoDirective,
   ],
 })
 export class Tab2Page {
   private gym = inject(GymService);
   private router = inject(Router);
+  private haptics = inject(HapticsService);
 
   readonly busqueda = signal('');
   readonly filtro = signal<Filtro>('todos');
@@ -41,6 +46,17 @@ export class Tab2Page {
       .filter((p) => p.activo !== false) // los de baja se gestionan desde Estadísticas
       .map((p) => this.gym.estadoDe(p)),
   );
+
+  readonly conteos = computed(() => {
+    const q = this.busqueda().toLowerCase().trim();
+    const socios = this.conEstado().filter((p) => p.nombre.toLowerCase().includes(q));
+    return {
+      todos: socios.length,
+      alDia: socios.filter((p) => p.estado === 'al-dia').length,
+      porVencer: socios.filter((p) => p.estado === 'por-vencer').length,
+      vencidos: socios.filter((p) => p.estado === 'vencido').length,
+    };
+  });
 
   readonly filtrados = computed(() => {
     const q = this.busqueda().toLowerCase().trim();
@@ -79,6 +95,11 @@ export class Tab2Page {
     'por-vencer': 'time-outline',
     'vencido': 'alert-circle-outline',
   };
+  readonly etiquetaEstado: Record<EstadoCuota, string> = {
+    'al-dia': 'Al día',
+    'por-vencer': 'Por vencer',
+    'vencido': 'Vencido',
+  };
 
   constructor() {
     addIcons({
@@ -94,6 +115,7 @@ export class Tab2Page {
   }
 
   onFiltro(ev: CustomEvent): void {
+    void this.haptics.toque();
     this.filtro.set((ev.detail as { value: string }).value as Filtro);
   }
 
@@ -119,6 +141,7 @@ export class Tab2Page {
   }
 
   cambiarFiltroDesdeChip(estado: EstadoCuota): void {
+    void this.haptics.toque();
     this.filtro.set(estado);
   }
 
@@ -127,6 +150,7 @@ export class Tab2Page {
   }
 
   seleccionar(p: PersonaConEstado): void {
+    void this.haptics.toque();
     this.seleccionado.set(p);
     this.editando.set(false);
     this.errorEdicion.set('');
@@ -164,22 +188,27 @@ export class Tab2Page {
     const fechaVencimiento = this.fechaVencimientoEdit().slice(0, 10);
     if (nombre.length < 2) {
       this.errorEdicion.set('El nombre debe tener al menos 2 letras');
+      void this.haptics.error();
       return;
     }
     if (telefono && !/^[0-9+\-\s()]{6,20}$/.test(telefono)) {
       this.errorEdicion.set('El teléfono tiene caracteres no válidos');
+      void this.haptics.error();
       return;
     }
     if (isNaN(monto) || monto < 0) {
       this.errorEdicion.set('Ingresá un monto válido');
+      void this.haptics.error();
       return;
     }
     if (!/^\d{4}-\d{2}-\d{2}$/.test(fechaIngreso) || isNaN(new Date(fechaIngreso).getTime())) {
       this.errorEdicion.set('Ingresá una fecha de ingreso válida');
+      void this.haptics.error();
       return;
     }
     if (!/^\d{4}-\d{2}-\d{2}$/.test(fechaVencimiento) || isNaN(new Date(fechaVencimiento).getTime())) {
       this.errorEdicion.set('Ingresá una fecha de vencimiento válida');
+      void this.haptics.error();
       return;
     }
     // Se guarda solo la Persona: los campos derivados (estado, mesesPagados…)
@@ -197,10 +226,12 @@ export class Tab2Page {
     this.seleccionado.set(this.gym.estadoDe(actualizado));
     this.editando.set(false);
     this.errorEdicion.set('');
+    void this.haptics.exito();
   }
 
   /** Abre WhatsApp con el mensaje estándar de recordatorio de cuota. */
   enviarRecordatorio(p: PersonaConEstado): void {
+    void this.haptics.toque();
     this.gym.enviarWhatsApp(p.telefono, GymService.mensajeRecordatorio(p.nombre, p.fechaVencimiento, p.montoCuota));
   }
 
@@ -218,6 +249,7 @@ export class Tab2Page {
           text: 'Dar de baja',
           role: 'destructive',
           handler: () => {
+            void this.haptics.advertencia();
             this.gym.darBaja(p.id);
             this.cerrarDetalle();
           },
@@ -237,6 +269,7 @@ export class Tab2Page {
           text: 'Eliminar todo',
           role: 'destructive',
           handler: () => {
+            void this.haptics.error();
             this.gym.eliminar(p.id);
             this.cerrarDetalle();
           },

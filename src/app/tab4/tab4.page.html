@@ -5,7 +5,16 @@
 </ion-header>
 
 <ion-content [fullscreen]="true">
+  <h2 class="seccion-titulo">Resumen general</h2>
   <div class="grid">
+    <ion-card class="metrica">
+      <ion-card-content>
+        <ion-icon name="people-outline"></ion-icon>
+        <span class="num">{{ total() }}</span>
+        <span class="lbl">Socios activos</span>
+      </ion-card-content>
+    </ion-card>
+
     <ion-card class="metrica verde">
       <ion-card-content>
         <ion-icon name="checkmark-circle-outline"></ion-icon>
@@ -30,23 +39,15 @@
       </ion-card-content>
     </ion-card>
 
-    <ion-card class="metrica">
-      <ion-card-content>
-        <ion-icon name="people-outline"></ion-icon>
-        <span class="num">{{ total() }}</span>
-        <span class="lbl">Alumnos activos</span>
-      </ion-card-content>
-    </ion-card>
-
     <ion-card class="metrica ingreso">
       <ion-card-content>
         <ion-icon name="cash-outline"></ion-icon>
         <span class="num">{{ formatearMonto(ingresosMes()) }}</span>
-        <span class="lbl">Ingresos estimados del mes (cuotas cobradas)</span>
+        <span class="lbl">Ingresos cobrados este mes</span>
       </ion-card-content>
     </ion-card>
 
-    <ion-card class="metrica rojo">
+    <ion-card class="metrica rojo mora">
       <ion-card-content>
         <ion-icon name="trending-up-outline"></ion-icon>
         <span class="num">{{ formatearMonto(moraEstimada()) }}</span>
@@ -55,15 +56,31 @@
     </ion-card>
   </div>
 
-  <div class="progreso">
-    <div class="barra">
+  <section class="progreso" aria-labelledby="progreso-titulo">
+    <div class="progreso-cabecera">
+      <div>
+        <h2 id="progreso-titulo">Socios al día</h2>
+        <p>{{ alDia() }} de {{ total() }} socios activos</p>
+      </div>
+      <span class="porcentaje">{{ porcentajeAlDia() }}%</span>
+    </div>
+    <div
+      class="barra"
+      role="progressbar"
+      aria-labelledby="progreso-titulo"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      [attr.aria-valuenow]="porcentajeAlDia()"
+    >
       <div class="relleno" [style.width.%]="porcentajeAlDia()"></div>
     </div>
-    <span>{{ porcentajeAlDia() }}% de los socios está al día</span>
-  </div>
+  </section>
 
   @if (proximosVencer().length > 0) {
-    <h3 class="titulo">Próximos a vencer (cobrar primero)</h3>
+    <h2 class="titulo">
+      Próximos a vencer
+      <span class="contador">{{ proximosVencer().length }}</span>
+    </h2>
     <ion-list inset>
       @for (p of proximosVencer(); track p.id) {
         <ion-item>
@@ -76,7 +93,10 @@
   }
 
   @if (vencidosLista().length > 0) {
-    <h3 class="titulo">Morosos recientes</h3>
+    <h2 class="titulo">
+      Morosos recientes
+      <span class="contador">{{ vencidosLista().length }}</span>
+    </h2>
     <ion-list inset>
       @for (p of vencidosLista(); track p.id) {
         <ion-item>
@@ -89,7 +109,10 @@
   }
 
   @if (deBaja().length > 0) {
-    <h3 class="titulo">Socios de baja</h3>
+    <h2 class="titulo">
+      Socios de baja
+      <span class="contador">{{ deBaja().length }}</span>
+    </h2>
     <ion-list inset>
       @for (p of deBaja(); track p.id) {
         <ion-item class="item-baja">

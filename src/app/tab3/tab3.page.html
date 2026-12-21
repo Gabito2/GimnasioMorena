@@ -4,7 +4,7 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
+<ion-content [fullscreen]="true" appCerrarTeclado>
   <form [formGroup]="form" (ngSubmit)="guardar()">
     <!-- ================= Encabezado ================= -->
     <header class="alta gm-animar">
@@ -12,7 +12,7 @@
         <ion-icon aria-hidden="true" name="person-add-outline"></ion-icon>
       </div>
       <div class="alta-texto">
-        <h1>Alta de alumno</h1>
+        <h1>Registrar una Persona</h1>
         <p>Completá los datos: el primer vencimiento se calcula solo, 30 días desde el ingreso.</p>
       </div>
     </header>
@@ -23,23 +23,11 @@
 
       <ion-item lines="none" class="campo">
         <ion-icon name="person-outline" slot="start" aria-hidden="true"></ion-icon>
-        <ion-input
-          formControlName="nombre"
-          label="Nombre y apellido"
-          labelPlacement="floating"
-          autocomplete="name"
-          autocapitalize="words"
-          placeholder="Lucía Fernández"
-          helperText="Como querés que aparezca en la lista"
-          errorText="Ingresá el nombre completo (mínimo 2 letras)"
-        >
-          <button
-            type="button"
-            slot="end"
-            class="accion limpiar"
-            aria-label="Borrar el nombre"
-            (click)="limpiarNombre()"
-          >
+        <ion-input formControlName="nombre" appSiguienteCampo label="Nombre y apellido" labelPlacement="floating"
+          autocomplete="name" autocapitalize="words" placeholder="Lucía Fernández"
+          helperText="Como querés que aparezca en la lista" errorText="Ingresá el nombre completo (mínimo 2 letras)">
+          <button type="button" slot="end" class="accion limpiar" aria-label="Borrar el nombre"
+            (click)="limpiarNombre()">
             <ion-icon name="close-circle" aria-hidden="true"></ion-icon>
           </button>
           <ion-icon slot="end" class="accion tick" name="checkmark-circle" aria-hidden="true"></ion-icon>
@@ -48,24 +36,11 @@
 
       <ion-item lines="none" class="campo">
         <ion-icon name="logo-whatsapp" slot="start" aria-hidden="true"></ion-icon>
-        <ion-input
-          formControlName="telefono"
-          type="tel"
-          inputmode="tel"
-          label="WhatsApp"
-          labelPlacement="floating"
-          autocomplete="tel"
-          placeholder="351 555 1234"
-          helperText="Opcional · se usa para los recordatorios"
-          errorText="Ese teléfono tiene caracteres no válidos"
-        >
-          <button
-            type="button"
-            slot="end"
-            class="accion limpiar"
-            aria-label="Borrar el teléfono"
-            (click)="limpiarTelefono()"
-          >
+        <ion-input formControlName="telefono" appSiguienteCampo type="tel" inputmode="tel" label="WhatsApp"
+          labelPlacement="floating" autocomplete="tel" placeholder="351 555 1234"
+          helperText="Opcional · se usa para los recordatorios" errorText="Ese teléfono tiene caracteres no válidos">
+          <button type="button" slot="end" class="accion limpiar" aria-label="Borrar el teléfono"
+            (click)="limpiarTelefono()">
             <ion-icon name="close-circle" aria-hidden="true"></ion-icon>
           </button>
           <ion-icon slot="end" class="accion tick" name="checkmark-circle" aria-hidden="true"></ion-icon>
@@ -74,15 +49,9 @@
 
       <ion-item lines="none" class="campo">
         <ion-icon name="calendar-outline" slot="start" aria-hidden="true"></ion-icon>
-        <ion-input
-          formControlName="fechaIngreso"
-          type="date"
-          label="Fecha de ingreso"
-          labelPlacement="floating"
-          [max]="hoyISO"
-          helperText="Desde acá contamos la primera cuota"
-          (ionChange)="onFechaIngresoChange($event)"
-        ></ion-input>
+        <ion-input formControlName="fechaIngreso" appSiguienteCampo type="date" label="Fecha de ingreso"
+          labelPlacement="floating" [max]="hoyISO" helperText="Desde acá contamos la primera cuota"
+          (ionChange)="onFechaIngresoChange($event)"></ion-input>
       </ion-item>
     </section>
 
@@ -92,18 +61,9 @@
 
       <ion-item lines="none" class="campo">
         <ion-icon name="cash-outline" slot="start" aria-hidden="true"></ion-icon>
-        <ion-input
-          formControlName="montoCuota"
-          type="number"
-          inputmode="numeric"
-          min="0"
-          step="500"
-          label="Monto de la cuota"
-          labelPlacement="floating"
-          placeholder="23000"
-          helperText="Se puede actualizar cuando quieras"
-          errorText="Ingresá un monto válido (0 o mayor)"
-        >
+        <ion-input formControlName="montoCuota" appSiguienteCampo type="number" inputmode="numeric" min="0" step="500"
+          label="Monto de la cuota" labelPlacement="floating" placeholder="23000"
+          helperText="Se puede actualizar cuando quieras" errorText="Ingresá un monto válido (0 o mayor)">
           <span slot="end" class="moneda">$/mes</span>
           <ion-icon slot="end" class="accion tick" name="checkmark-circle" aria-hidden="true"></ion-icon>
         </ion-input>
@@ -113,14 +73,9 @@
         <span class="mini-titulo">Montos frecuentes</span>
         <div class="chips">
           @for (m of montosRapidos; track m) {
-            <button
-              type="button"
-              class="monto-chip"
-              [class.activa]="montoSeleccionado() === m"
-              (click)="setMonto(m)"
-            >
-              ${{ m.toLocaleString('es-AR') }}
-            </button>
+          <button type="button" class="monto-chip" [class.activa]="montoSeleccionado() === m" (click)="setMonto(m)">
+            ${{ m.toLocaleString('es-AR') }}
+          </button>
           }
         </div>
       </div>
@@ -157,16 +112,16 @@
 
     <!-- ================= Acciones ================= -->
     <footer class="pie">
-      <ion-button type="submit" [disabled]="guardando()">
+      <ion-button type="submit" color="primary" fill="solid" [disabled]="guardando()">
         @if (guardando()) {
-          <ion-spinner name="crescent" slot="start"></ion-spinner>
-          Guardando…
+        <ion-spinner name="crescent" slot="start"></ion-spinner>
+        Guardando…
         } @else {
-          <ion-icon slot="start" name="save-outline"></ion-icon>
-          Guardar alumno
+        <ion-icon slot="start" name="save-outline"></ion-icon>
+        Guardar alumno
         }
       </ion-button>
-      <ion-button fill="clear" color="medium" type="button" (click)="cancelar()">Cancelar</ion-button>
+      <ion-button fill="outline" class="cancelar" type="button" (click)="cancelar()">Cancelar</ion-button>
     </footer>
   </form>
 </ion-content>

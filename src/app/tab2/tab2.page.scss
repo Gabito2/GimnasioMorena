@@ -39,25 +39,18 @@ ion-content > ion-list[inset] {
 }
 
 .tarjeta-socio {
-  position: relative;
   display: flex;
-  align-items: stretch;
+  flex-direction: column;
   width: 100%;
-  text-align: left;
   color: var(--gm-texto);
-  background: var(--gm-grad-card);
-  border-radius: var(--gm-radio-lg);
+  background: var(--gm-card-bg);
   border: 1px solid var(--gm-card-border);
+  border-radius: var(--gm-radio-lg);
   box-shadow: var(--gm-sombra-1);
-  padding: 14px 12px 14px 14px;
-  overflow: hidden;
+  padding: 14px 16px;
   transition:
     transform var(--gm-trans),
-    border-color var(--gm-trans),
-    box-shadow var(--gm-trans),
-    background var(--gm-trans);
-  -webkit-tap-highlight-color: transparent;
-  appearance: none;
+    border-color var(--gm-trans);
 
   &:active {
     transform: scale(0.992);
@@ -69,156 +62,108 @@ ion-content > ion-list[inset] {
     outline-offset: 2px;
   }
 
-  /* Barra lateral de estado: crece desde la izquierda, con glow tenue */
-  .barra {
-    position: absolute;
-    left: 0;
-    top: 0;
-    bottom: 0;
-    width: 4px;
-    border-radius: var(--gm-radio-lg) 0 0 var(--gm-radio-lg);
-  }
-
-  .barra-verde {
-    background: var(--ion-color-success);
-    box-shadow: 0 0 16px -3px rgba(74, 222, 128, 0.7);
-  }
-
-  .barra-amarillo {
-    background: var(--ion-color-warning);
-    box-shadow: 0 0 16px -3px rgba(251, 146, 60, 0.7);
-  }
-
-  .barra-rojo {
-    background: var(--ion-color-danger);
-    box-shadow: 0 0 16px -3px rgba(248, 113, 113, 0.7);
-  }
-
-  /* Avatar de iniciales dorado */
-  .avatar {
-    flex: 0 0 auto;
-    width: 52px;
-    height: 52px;
-    border-radius: var(--gm-radio);
-    background: var(--gm-grad-oro-suave);
-    box-shadow: inset 0 0 0 1px var(--gm-acento-borde), var(--gm-glow-oro);
-    color: var(--ion-color-primary);
-    font-weight: 800;
-    font-size: 18px;
-    letter-spacing: 0.01em;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-family: var(--ion-font-family);
-  }
-
-  .avatar.grande {
-    width: 64px;
-    height: 64px;
-    border-radius: 20px;
-    font-size: 22px;
-  }
-
-  .cuerpo {
-    flex: 1 1 auto;
+  .contenido-socio {
     display: flex;
     flex-direction: column;
     gap: 8px;
-    min-width: 0;
-    padding-left: 14px;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
   }
 
-  /* El nombre se muestra completo: si no entra, baja de línea en vez de
-     recortarse con puntos suspensivos. */
   .nombre {
-    font-size: 16.5px;
-    font-weight: 700;
-    letter-spacing: -0.022em;
-    color: var(--gm-texto);
     display: flex;
     align-items: center;
     gap: 6px;
     min-width: 0;
-    white-space: normal;
+    color: var(--gm-texto);
+    font-size: 16px;
+    font-weight: 700;
     overflow-wrap: anywhere;
 
     .check-mes {
-      font-size: 17px;
-      color: var(--ion-color-success);
       flex-shrink: 0;
+      color: var(--ion-color-success);
+      font-size: 16px;
     }
   }
 
-  .linea {
+  .linea,
+  .fecha-vencimiento {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 4px 8px;
+    gap: 4px 6px;
     font-size: 12.5px;
     color: var(--gm-texto-suave);
 
     ion-icon {
-      font-size: 13px;
-      opacity: 0.7;
       flex-shrink: 0;
-      vertical-align: -1px;
+      font-size: 14px;
     }
 
     .desconocido {
-      opacity: 0.5;
-      font-style: italic;
-    }
-
-    .sep {
-      opacity: 0.35;
-    }
-
-    .vence {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      color: var(--gm-texto);
-      font-weight: 600;
+      color: var(--gm-texto-suave);
     }
   }
 
-  /* Chip de estado + WhatsApp, dentro de la columna (debajo del nombre),
-     para no robarle ancho a la fila del nombre. */
+  .fecha-vencimiento {
+    ion-icon {
+      color: var(--gm-oro-1);
+    }
+  }
+
+  .vencimiento-relativo {
+    font-weight: 700;
+
+    &.vencimiento-verde {
+      color: var(--ion-color-success);
+    }
+
+    &.vencimiento-amarillo {
+      color: var(--ion-color-warning);
+    }
+
+    &.vencimiento-rojo {
+      color: var(--ion-color-danger);
+    }
+  }
+
   .pie {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    margin-top: 2px;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--gm-card-border);
   }
 
-  /* botón WhatsApp discreto */
+  .chip-filtro {
+    font: inherit;
+    cursor: pointer;
+    appearance: none;
+  }
+
   .whatsapp {
     flex: 0 0 auto;
-    width: 38px;
-    height: 38px;
-    border-radius: 11px;
-    border: 1px solid var(--gm-card-border-2);
-    background: rgba(37, 211, 102, 0.08);
-    color: var(--ion-color-success);
     display: flex;
     align-items: center;
     justify-content: center;
+    width: 38px;
+    height: 38px;
+    border: 1px solid rgba(74, 222, 128, 0.28);
+    border-radius: 11px;
+    background: var(--gm-tinte-verde);
+    color: var(--ion-color-success);
     font-size: 19px;
-    transition:
-      background var(--gm-trans),
-      border-color var(--gm-trans),
-      transform var(--gm-trans);
-
-    &:hover {
-      background: rgba(37, 211, 102, 0.16);
-    }
-
-    &:active {
-      transform: scale(0.94);
-      background: rgba(37, 211, 102, 0.18);
-    }
+    cursor: pointer;
+    appearance: none;
   }
 }
 
@@ -265,24 +210,27 @@ ion-content > ion-list[inset] {
 
 /* ====== Ficha del socio (modal) ====== */
 .ficha {
-  padding: 4px 0 8px;
+  padding: 8px 0 24px;
 }
 
 .ficha-cabecera {
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 0 16px 16px;
-  border-bottom: 1px solid var(--gm-card-border);
-  margin-bottom: 14px;
+  padding: 4px 16px 20px;
+}
+
+.ficha-datos {
+  flex: 1;
+  min-width: 0;
 }
 
 .ficha-nombre {
   margin: 0;
-  font-size: 20px;
+  font-size: 19px;
   font-weight: 800;
-  letter-spacing: -0.025em;
   color: var(--gm-texto);
+  overflow-wrap: anywhere;
 }
 
 .ficha-telefono {
@@ -292,82 +240,103 @@ ion-content > ion-list[inset] {
   display: flex;
   align-items: center;
   gap: 5px;
-
-  ion-icon {
-    font-size: 13px;
-    opacity: 0.7;
-  }
-
-  .sin-dato {
-    opacity: 0.5;
-    font-style: italic;
-  }
 }
 
-.bloques {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 0 16px;
-}
-
-.bloque {
-  border-radius: var(--gm-radio);
-  background: rgba(255, 255, 255, 0.03);
+.cuota-resumen {
+  margin: 0 16px 14px;
+  padding: 16px;
   border: 1px solid var(--gm-card-border);
-  padding: 12px 14px;
-  transition: border-color var(--gm-trans);
+  border-left: 4px solid var(--ion-color-success);
+  border-radius: var(--gm-radio-lg);
+  background: var(--gm-grad-card);
 
-  &:hover {
-    border-color: var(--gm-card-border-2);
+  &.cuota-amarillo {
+    border-left-color: var(--ion-color-warning);
+  }
+
+  &.cuota-rojo {
+    border-left-color: var(--ion-color-danger);
   }
 }
 
-.bloque-cabecera {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 6px;
-  font-size: 11.5px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--gm-texto-tenue);
-
-  ion-icon {
-    font-size: 14px;
-    color: var(--ion-color-primary);
-  }
-}
-
-.bloque-relleno {
+.estado-cuota {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-}
+  gap: 5px;
 
-.bloque-valor {
-  font-size: 16px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  color: var(--gm-texto);
-  font-variant-numeric: tabular-nums;
-
-  &.monto {
-    font-size: 20px;
-  }
-
-  .sufijo {
-    font-size: 13px;
-    font-weight: 600;
+  span {
     color: var(--gm-texto-suave);
-    margin-left: 2px;
+    font-size: 12px;
+  }
+
+  strong {
+    font-size: 17px;
+    line-height: 1.3;
+  }
+
+  .texto-verde {
+    color: var(--ion-color-success);
+  }
+
+  .texto-amarillo {
+    color: var(--ion-color-warning);
+  }
+
+  .texto-rojo {
+    color: var(--ion-color-danger);
   }
 }
 
-.bloque-label {
-  font-size: 11.5px;
-  color: var(--gm-texto-tenue);
+.datos-cuota {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--gm-card-border);
+}
+
+.dato-cuota {
+  span {
+    color: var(--gm-texto-suave);
+    font-size: 12px;
+  }
+
+  strong {
+    display: block;
+    margin-top: 4px;
+    color: var(--gm-texto);
+    font-size: 16px;
+  }
+}
+
+.pagos-resumen {
+  margin: 0 16px 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--gm-card-border);
+}
+
+.pagos-titulo {
+  margin: 0;
+  color: var(--gm-texto);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.pagos-meses,
+.pagos-resumen .sin-dato {
+  margin: 8px 0 0;
+  color: var(--gm-texto-suave);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.acciones-adicionales summary {
+  padding: 14px;
+  color: var(--ion-color-primary);
+  text-align: center;
+  list-style-position: inside;
+  cursor: pointer;
 }
 
 /* ====== Editor (modal) ====== */

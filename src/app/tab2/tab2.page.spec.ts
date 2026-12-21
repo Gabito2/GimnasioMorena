@@ -40,6 +40,19 @@ describe('Tab2Page', () => {
     expect(component.ultimosPagos(component.filtrados()[0])).toBe('Oct 2026 · Sep 2026');
   });
 
+  it('muestra conteos por estado y los actualiza con la búsqueda', () => {
+    const socio = component.conEstado()[0];
+    const conteos = component.conteos();
+
+    expect(conteos.todos).toBe(1);
+    expect(conteos.alDia).toBe(socio.estado === 'al-dia' ? 1 : 0);
+    expect(conteos.porVencer).toBe(socio.estado === 'por-vencer' ? 1 : 0);
+    expect(conteos.vencidos).toBe(socio.estado === 'vencido' ? 1 : 0);
+
+    component.busqueda.set('no existe');
+    expect(component.conteos()).toEqual({ todos: 0, alDia: 0, porVencer: 0, vencidos: 0 });
+  });
+
   it('da de baja al socio desde la ficha', () => {
     const p = component.filtrados()[0];
     component.seleccionar(p);

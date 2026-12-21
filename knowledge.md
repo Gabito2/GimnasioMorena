@@ -39,6 +39,18 @@ npx cap open android                    # open in Android Studio
   - Date logic: static helpers `hoyISO`, `diasRestantes`, `sumarUnMes` (handles short months). Estado cuota: `vencido` (<0), `por-vencer` (0–5 días), `al-día` (>5).
   - JSON import/export with validation (`exportarJSON` / `importarJSON`, throws Spanish-language Errors on invalid input).
 
+## Native layer (Capacitor)
+- **`capacitor.config.ts`** wires the native UX:
+  - `SplashScreen`: `launchAutoHide: false` + `backgroundColor: '#08080a'`; the app hides it manually (`AppComponent.ocultarSplash`) after `Platform.ready()` and two `requestAnimationFrame`s, so there is no white flash between the system splash and Angular's first frame. `index.html` also sets a dark `html/body` background as a second guard.
+  - `Keyboard`: `resize: 'ionic'` (iOS) + dark style. Android relies on `android:windowSoftInputMode="adjustResize"` in `AndroidManifest.xml`.
+  - `StatusBar`: opaque, `#08080a`, `Style.Dark`. On Android 15+ (targetSdk 36) edge-to-edge is enforced and the system ignores the opaque color; Capacitor injects `--safe-area-inset-*`, which Ionic 9 consumes through `--ion-safe-area-*`.
+- **`HapticsService`** (`src/app/services/haptics.service.ts`): `toque()`, `confirmar()`, `exito()`, `advertencia()`, `error()`. No-ops on web and swallows missing-hardware errors. Wired into: tab3 save/invalid form/quick amounts, tab2 filters, detail open, WhatsApp, save, baja (warning), delete (error), tab4 reactivar, tab5 export/import (success/error), tab6 year nav, socio open and payment toggle.
+- **Keyboard directives** (`src/app/directives/`):
+  - `appCerrarTeclado` on `ion-content` → `Keyboard.hide()` on `ionScrollStart` (no-op on web). Applied to tab2/tab3/tab6 and their modals.
+  - `appSiguienteCampo` on `ion-input` → Enter focuses the next visible input of the form; on the last field it lets the form submit. Applied to tab3 and tab2's edit modal.
+- **`NetworkService`** (`src/app/services/network.service.ts`): `enLinea` signal backed by `@capacitor/network`. `AppComponent` shows a slim gold banner while offline and a short toast when the connection returns. Nothing is blocked: all data is local.
+- **Safe areas**: Ionic already pads headers and `ion-tab-bar`; `global.scss` adds bottom padding inside sheet modals (`ion-modal ion-content::part(scroll)`) and exposes `.gm-safe-top` / `.gm-safe-bottom`.
+
 ## Theme
 - **Dark-only institutional theme: black + gold, premium look.** No light mode; `index.html` sets `<html class="ion-palette-dark">` and `color-scheme: dark`.
 - `src/theme/variables.scss` holds the whole design system under the `--gm-*` prefix:
@@ -60,6 +72,11 @@ npx cap open android                    # open in Android Studio
 
 ## Conventions & gotchas
 - **Standalone components** everywhere (no NgModules). Ionic schematics generate with `styleext: scss`, `standalone: true`.
+- **Native plugins need `npx cap sync android`**: after adding a plugin (splash-screen, network) or changing `capacitor.config.ts`, run `npm run build && npx cap sync android`.
+- **`Keyboard.resize` only applies to iOS** (Android uses `windowSoftInputMode="adjustResize"`). Do not set `resizeOnFullScreen` with Capacitor 8's SystemBars: it logs a warning about unexpected behavior.
+- **Android 16 (targetSdk 36) forces edge-to-edge**: `StatusBar.setOverlaysWebView(false)` and `setBackgroundColor` are ignored there. Capacitor's SystemBars injects `--safe-area-inset-*` and Ionic maps them to `--ion-safe-area-*`, so never hardcode status-bar heights.
+- **Splash timing**: hide the splash in `afterNextRender` (not `ngOnInit`), otherwise the first Angular frame can be blank. `launchAutoHide` stays `false` on purpose.
+- **Haptics stay silent on failure**: `HapticsService` guards with `Capacitor.isNativePlatform()` and `try/catch`; never call the plugin directly from a page.
 - TypeScript is **strict** (`strict`, `strictTemplates`, `noImplicitOverride`, `noPropertyAccessFromIndexSignature` — index access requires bracket notation like `o['id']`, not `o.id`).
 - ESLint rules: component selectors must be `app-` kebab-case; classes must end in `Page` or `Component`; directives camelCase `app` prefix.
 - User-facing strings are in **Spanish** (rioplatense: usá `vos` forms) — keep new UI text and error messages in Spanish.

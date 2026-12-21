@@ -318,7 +318,7 @@ body {
   /* ---------- Inputs ---------- */
   ion-input {
     --color: var(--gm-texto);
-    --placeholder-color: rgba(247, 247, 248, 0.36);
+    --placeholder-color: var(--gm-texto-suave);
     /* Sin línea al pie: el estado lo marca la caja del campo. El color de
        error sí se conserva porque también pinta el texto de error. */
     --highlight-height: 0;
@@ -558,3 +558,26 @@ body {
 ion-content::-webkit-scrollbar {
   width: 0;
 }
+
+/* ============================================================
+   Safe areas (notch / barra de gestos)
+   ------------------------------------------------------------
+   Los headers y la tab bar ya reciben --ion-safe-area-* de Ionic.
+   Acá cubrimos lo que Ionic no sabe: el contenido de los modales
+   tipo sheet, que llega hasta el borde inferior del dispositivo.
+   ============================================================ */
+:root {
+  ion-modal ion-content::part(scroll) {
+    padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* Utilidades para pantallas con notch (pantalla completa / video). */
+.gm-safe-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.gm-safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+

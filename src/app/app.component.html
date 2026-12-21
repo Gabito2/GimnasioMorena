@@ -1,3 +1,10 @@
 <ion-app>
+  @if (!red.enLinea()) {
+    <div class="sin-red" role="status" aria-live="polite">
+      <ion-icon name="cloud-offline-outline" aria-hidden="true"></ion-icon>
+      <span>Sin conexión · tus datos siguen guardados</span>
+    </div>
+  }
+
   <ion-router-outlet></ion-router-outlet>
 </ion-app>

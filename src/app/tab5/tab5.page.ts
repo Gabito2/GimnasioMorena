@@ -9,6 +9,7 @@ import {
   peopleOutline, warningOutline, checkmarkDoneOutline,
 } from 'ionicons/icons';
 import { GymService } from '../services/gym.service';
+import { HapticsService } from '../services/haptics.service';
 
 @Component({
   selector: 'app-tab5',
@@ -21,6 +22,7 @@ import { GymService } from '../services/gym.service';
 export class Tab5Page {
   private gym = inject(GymService);
   private toastCtrl = inject(ToastController);
+  private haptics = inject(HapticsService);
 
   readonly totalSocios = computed(() => this.gym.personas().length);
   readonly importando = signal(false);
@@ -35,6 +37,7 @@ export class Tab5Page {
   /** Descarga un archivo .json con todos los datos. */
   exportar(): void {
     if (this.totalSocios() === 0) {
+      void this.haptics.advertencia();
       void this.aviso('No hay datos para exportar', 'warning');
       return;
     }
@@ -49,6 +52,7 @@ export class Tab5Page {
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
+    void this.haptics.exito();
     void this.aviso('Copia de seguridad descargada', 'success');
   }
 
@@ -60,6 +64,7 @@ export class Tab5Page {
     if (!archivo) return;
 
     if (!archivo.name.toLowerCase().endsWith('.json')) {
+      void this.haptics.error();
       void this.aviso('Seleccioná un archivo .json exportado por la app', 'danger');
       return;
     }
@@ -68,9 +73,11 @@ export class Tab5Page {
     try {
       const texto = await archivo.text();
       const cantidad = this.gym.importarJSON(texto);
+      void this.haptics.exito();
       void this.aviso(`Importación exitosa: ${cantidad} socios cargados`, 'success');
     } catch (e) {
       const mensaje = e instanceof Error ? e.message : 'No se pudo importar el archivo';
+      void this.haptics.error();
       void this.aviso(mensaje, 'danger');
     } finally {
       this.importando.set(false);

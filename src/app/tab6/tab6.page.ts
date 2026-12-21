@@ -11,6 +11,8 @@ import {
   timeOutline, alertCircleOutline,
 } from 'ionicons/icons';
 import { GymService, PersonaConEstado } from '../services/gym.service';
+import { HapticsService } from '../services/haptics.service';
+import { CerrarTecladoDirective } from '../directives/cerrar-teclado.directive';
 
 interface MesGrilla {
   /** Clave yyyy-MM que identifica al mes. */
@@ -32,12 +34,13 @@ const NOMBRES_MESES = [
   styleUrls: ['tab6.page.scss'],
   imports: [
     IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonButton, IonIcon,
-    IonSearchbar, IonModal,
+    IonSearchbar, IonModal, CerrarTecladoDirective,
   ],
 })
 export class Tab6Page {
   private gym = inject(GymService);
   private toastCtrl = inject(ToastController);
+  private haptics = inject(HapticsService);
 
   readonly hoyClave = GymService.hoyISO().slice(0, 7); // yyyy-MM
 
@@ -50,7 +53,6 @@ export class Tab6Page {
   /** Socios activos primero, luego orden alfabético; busca por nombre. */
   readonly listaSocios = computed(() => {
     const q = this.busqueda().toLowerCase().trim();
-    const anioStr = String(this.anio());
     return this.gym
       .personas()
       .map((p) => this.gym.estadoDe(p))
@@ -62,7 +64,6 @@ export class Tab6Page {
         nombre: p.nombre,
         activo: p.activo ?? true,
         pagoMesActual: p.mesesPagados.includes(this.hoyClave),
-        pagoAnioVisto: p.mesesPagados.some((m) => m.slice(0, 4) === anioStr),
       }));
   });
 
@@ -109,10 +110,14 @@ export class Tab6Page {
 
   anioAnterior(): void {
     // No tiene sentido revisar pagos de antes de que existiera el gimnasio.
-    if (this.anio() > 2000) this.anio.update((a) => a - 1);
+    if (this.anio() > 2000) {
+      void this.haptics.toque();
+      this.anio.update((a) => a - 1);
+    }
   }
 
   anioSiguiente(): void {
+    void this.haptics.toque();
     this.anio.update((a) => a + 1);
   }
 
@@ -121,6 +126,7 @@ export class Tab6Page {
   }
 
   seleccionar(id: string): void {
+    void this.haptics.toque();
     this.socioId.set(id);
   }
 
@@ -139,23 +145,13 @@ export class Tab6Page {
     if (!id || mes.futuro) return;
     if (checked) {
       this.gym.registrarPago(id, mes.clave);
+      void this.haptics.exito();
       void this.aviso(`Pago registrado: ${mes.nombre} ${this.anio()}`, 'success');
     } else {
       this.gym.quitarPago(id, mes.clave);
+      void this.haptics.toque();
       void this.aviso(`Se quitó el pago de ${mes.nombre} ${this.anio()}`, 'medium');
     }
-  }
-
-  nombreMes(clave: string): string {
-    const mes = Number(clave.slice(5, 7));
-    return NOMBRES_MESES[mes - 1] ?? clave;
-  }
-
-  /** Nombres cortos de los meses pagados en el año visto, para el texto de ayuda. */
-  nombresMesesPagados(): string {
-    return this.mesesPagadosAnio()
-      .map((clave) => this.nombreMes(clave).slice(0, 3))
-      .join(', ');
   }
 
   /** Resumen del socio en la cabecera de la grilla. */
@@ -164,18 +160,6 @@ export class Tab6Page {
     const pagos = s.mesesPagados.filter((mm) => mm.slice(0, 4) === String(this.anio())).length;
     const vence = d && m && y ? `${d}/${m}/${y}` : s.fechaVencimiento;
     return `Cuota vigente hasta ${vence} · ${pagos} ${pagos === 1 ? 'pago' : 'pagos'} en ${this.anio()}`;
-  }
-
-  /** Texto tipo "Ene, Mar y Abr" para el último pago dentro del año visto. */
-  textoUltimoPago(p: { pagoAnioVisto: boolean; id: string }): string {
-    if (!p.pagoAnioVisto) return 'Sin pagos este año';
-    const meses = this.gym
-      .pagosDe(p.id)
-      .filter((x) => x.mes.slice(0, 4) === String(this.anio()))
-      .sort((a, b) => b.mes.localeCompare(a.mes));
-    if (meses.length === 0) return 'Sin pagos este año';
-    const etiquetas = meses.slice(0, 3).map((x) => this.nombreMes(x.mes).slice(0, 3));
-    return `Último pago: ${etiquetas.join(', ')}${meses.length > 3 ? '…' : ''}`;
   }
 
   private async aviso(mensaje: string, color: string): Promise<void> {

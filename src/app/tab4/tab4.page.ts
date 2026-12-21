@@ -10,6 +10,7 @@ import {
   cashOutline, trendingUpOutline, personOutline, personRemoveOutline, refreshCircleOutline,
 } from 'ionicons/icons';
 import { GymService, EstadoCuota, PersonaConEstado } from '../services/gym.service';
+import { HapticsService } from '../services/haptics.service';
 
 @Component({
   selector: 'app-tab4',
@@ -23,6 +24,7 @@ import { GymService, EstadoCuota, PersonaConEstado } from '../services/gym.servi
 export class Tab4Page {
   private gym = inject(GymService);
   private toastCtrl = inject(ToastController);
+  private haptics = inject(HapticsService);
 
   /** Todos los socios con estado (incluye los de baja). */
   readonly conEstado = computed(() => this.gym.personas().map((p) => this.gym.estadoDe(p)));
@@ -78,6 +80,7 @@ export class Tab4Page {
   /** Reactiva a un socio dado de baja: vuelve a Socios, Pagos y estadísticas. */
   async reactivar(p: PersonaConEstado): Promise<void> {
     this.gym.reactivar(p.id);
+    void this.haptics.exito();
     const toast = await this.toastCtrl.create({
       message: `${p.nombre} reactivado. ¡De vuelta al gimnasio! 💪`,
       duration: 2000,

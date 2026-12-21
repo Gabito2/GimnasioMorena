@@ -9,15 +9,15 @@
       (ionInput)="onBusqueda($event)"
     ></ion-searchbar>
     <ion-segment [value]="filtro()" (ionChange)="onFiltro($event)" scrollable>
-      <ion-segment-button value="todos"><ion-label>Todos</ion-label></ion-segment-button>
-      <ion-segment-button value="al-dia"><ion-label>Al día</ion-label></ion-segment-button>
-      <ion-segment-button value="por-vencer"><ion-label>Próximos</ion-label></ion-segment-button>
-      <ion-segment-button value="vencido"><ion-label>Vencidos</ion-label></ion-segment-button>
+      <ion-segment-button value="todos"><ion-label>Todos ({{ conteos().todos }})</ion-label></ion-segment-button>
+      <ion-segment-button value="al-dia"><ion-label>Al día ({{ conteos().alDia }})</ion-label></ion-segment-button>
+      <ion-segment-button value="por-vencer"><ion-label>Por vencer ({{ conteos().porVencer }})</ion-label></ion-segment-button>
+      <ion-segment-button value="vencido"><ion-label>Vencidos ({{ conteos().vencidos }})</ion-label></ion-segment-button>
     </ion-segment>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
+<ion-content [fullscreen]="true" appCerrarTeclado>
   @if (filtrados().length === 0) {
     <div class="vacio">
       <ion-icon aria-hidden="true" name="person-outline"></ion-icon>
@@ -35,25 +35,8 @@
   } @else {
     <div class="grid-socios">
       @for (p of filtrados(); track p.id) {
-        <button
-          type="button"
-          class="gm-animar tarjeta-socio"
-          [class.estado-verde]="claseEstado[p.estado] === 'verde'"
-          [class.estado-amarillo]="claseEstado[p.estado] === 'amarillo'"
-          [class.estado-rojo]="claseEstado[p.estado] === 'rojo'"
-          (click)="seleccionar(p)"
-          [attr.aria-label]="p.nombre + ', ' + p.estadoTexto"
-        >
-          <!-- Barra de estado lateral -->
-          <span class="barra" [class]="'barra-' + claseEstado[p.estado]" aria-hidden="true"></span>
-
-          <!-- Avatar de iniciales -->
-          <span class="avatar" aria-hidden="true">
-            {{ p.nombre.charAt(0) }}{{ p.nombre.trim().split(/\s+/).slice(-1)[0].charAt(0) }}
-          </span>
-
-          <!-- cuerpo -->
-          <span class="cuerpo">
+        <article class="gm-animar tarjeta-socio">
+          <button type="button" class="contenido-socio" (click)="seleccionar(p)" [attr.aria-label]="p.nombre + ', ' + p.estadoTexto">
             <span class="nombre">
               {{ p.nombre }}
               @if (p.pagoMes) {
@@ -67,32 +50,32 @@
               } @else {
                 <span class="desconocido">Sin teléfono</span>
               }
-              <span class="sep" aria-hidden="true">·</span>
-              <span class="vence">
-                <ion-icon name="calendar-outline" aria-hidden="true"></ion-icon>
-                <span>Vence {{ formatearFecha(p.fechaVencimiento) }}</span>
-              </span>
             </span>
-
-            <!-- chip de estado + acción WhatsApp -->
-            <span class="pie">
-              <span class="chip" [class]="'chip-' + claseEstado[p.estado]" (click)="cambiarFiltroDesdeChip(p.estado); $event.stopPropagation()">
-                <ion-icon [name]="iconoEstado[p.estado]" aria-hidden="true"></ion-icon>
+            <span class="fecha-vencimiento">
+              <ion-icon name="calendar-outline" aria-hidden="true"></ion-icon>
+              <span>Vence {{ formatearFecha(p.fechaVencimiento) }}</span>
+              <span class="vencimiento-relativo" [class]="'vencimiento-' + claseEstado[p.estado]">
                 {{ p.estadoTexto }}
               </span>
-              @if (p.telefono) {
-                <button
-                  class="whatsapp"
-                  type="button"
-                  (click)="enviarRecordatorio(p); $event.stopPropagation()"
-                  aria-label="Enviar recordatorio por WhatsApp"
-                >
-                  <ion-icon name="logo-whatsapp" aria-hidden="true"></ion-icon>
-                </button>
-              }
             </span>
-          </span>
-        </button>
+          </button>
+          <div class="pie">
+            <button type="button" [class]="'chip chip-filtro chip-' + claseEstado[p.estado]" (click)="cambiarFiltroDesdeChip(p.estado)">
+              <ion-icon [name]="iconoEstado[p.estado]" aria-hidden="true"></ion-icon>
+              {{ etiquetaEstado[p.estado] }}
+            </button>
+            @if (p.telefono) {
+              <button
+                class="whatsapp"
+                type="button"
+                (click)="enviarRecordatorio(p)"
+                aria-label="Enviar recordatorio por WhatsApp"
+              >
+                <ion-icon name="logo-whatsapp" aria-hidden="true"></ion-icon>
+              </button>
+            }
+          </div>
+        </article>
       }
     </div>
   }
@@ -105,21 +88,21 @@
 
   <!-- ================= Detalle del socio ================= -->
   @if (seleccionado(); as s) {
-    <ion-modal [isOpen]="true" (didDismiss)="cerrarDetalle()" [initialBreakpoint]="0.85" [breakpoints]="[0, 0.85]">
+    <ion-modal [isOpen]="true" (didDismiss)="cerrarDetalle()" [initialBreakpoint]="0.5" [breakpoints]="[0, 0.5, 0.85]">
       <ng-template>
         <ion-header>
           <ion-toolbar>
-            <ion-title>{{ s.nombre }}</ion-title>
+            <ion-title>{{ editando() ? 'Editar socio' : 'Ficha del socio' }}</ion-title>
             <ion-buttons slot="end">
-              <ion-button (click)="cerrarDetalle()">Cerrar</ion-button>
+              <ion-button fill="solid" color="primary" (click)="cerrarDetalle()">Cerrar</ion-button>
             </ion-buttons>
           </ion-toolbar>
         </ion-header>
-        <ion-content>
+        <ion-content appCerrarTeclado>
           @if (!editando()) {
             <!-- ---------- Vista ficha ---------- -->
             <div class="ficha">
-              <div class="ficha-cabecera">
+              <section class="ficha-cabecera">
                 <span class="avatar grande" aria-hidden="true">
                   {{ s.nombre.charAt(0) }}{{ s.nombre.trim().split(/\s+/).slice(-1)[0].charAt(0) }}
                 </span>
@@ -136,77 +119,69 @@
                 </div>
                 <span class="chip" [class]="'chip-' + claseEstado[s.estado]">
                   <ion-icon [name]="iconoEstado[s.estado]" aria-hidden="true"></ion-icon>
-                  {{ s.estadoTexto }}
+                  {{ etiquetaEstado[s.estado] }}
                 </span>
-              </div>
+              </section>
 
-              <div class="bloques">
-                <div class="bloque">
-                  <div class="bloque-cabecera">
-                    <ion-icon name="calendar-clear-outline" aria-hidden="true"></ion-icon>
-                    <span class="bloque-titulo">Cuota vigente</span>
+              <section class="cuota-resumen" [class]="'cuota-' + claseEstado[s.estado]">
+                <div class="estado-cuota">
+                  <span>Estado de la cuota</span>
+                  <strong [class]="'texto-' + claseEstado[s.estado]">{{ s.estadoTexto }}</strong>
+                </div>
+                <div class="datos-cuota">
+                  <div class="dato-cuota">
+                    <span>Vencimiento</span>
+                    <strong>{{ formatearFecha(s.fechaVencimiento) }}</strong>
                   </div>
-                  <div class="bloque-relleno">
-                    <span class="bloque-valor">
-                      {{ formatearFecha(s.fechaVencimiento) }}
-                    </span>
-                    <span class="bloque-label">Fecha de vencimiento</span>
+                  <div class="dato-cuota">
+                    <span>Cuota mensual</span>
+                    <strong>{{ formatearMonto(s.montoCuota) }}</strong>
                   </div>
                 </div>
+              </section>
 
-                <div class="bloque">
-                  <div class="bloque-cabecera">
-                    <ion-icon name="cash-outline" aria-hidden="true"></ion-icon>
-                    <span class="bloque-titulo">Monto de la cuota</span>
-                  </div>
-                  <div class="bloque-relleno">
-                    <span class="bloque-valor monto">
-                      {{ formatearMonto(s.montoCuota) }}
-                      <span class="sufijo">/mes</span>
-                    </span>
-                    <span class="bloque-label">
-                      {{ s.pagosAnio }} {{ s.pagosAnio === 1 ? 'pago' : 'pagos' }} este año
-                    </span>
-                  </div>
-                </div>
-
-                <div class="bloque">
-                  <div class="bloque-cabecera">
-                    <ion-icon name="wallet-outline" aria-hidden="true"></ion-icon>
-                    <span class="bloque-titulo">Últimos pagos</span>
-                  </div>
-                  <div class="bloque-relleno">
-                    @if (s.mesesPagados.length === 0) {
-                      <span class="sin-dato">Todavía no tiene pagos registrados</span>
-                    } @else {
-                      <span class="bloque-valor">{{ ultimosPagos(s) }}</span>
-                      <span class="bloque-label">Mes/año</span>
-                    }
-                  </div>
-                </div>
-              </div>
+              <section class="pagos-resumen">
+                <p class="pagos-titulo">Pagos recientes · {{ s.pagosAnio }} {{ s.pagosAnio === 1 ? 'pago' : 'pagos' }} este año</p>
+                @if (s.mesesPagados.length === 0) {
+                  <p class="sin-dato">Todavía no tiene pagos registrados.</p>
+                } @else {
+                  <p class="pagos-meses">{{ ultimosPagos(s) }}</p>
+                }
+              </section>
 
               <!-- Acciones -->
               <div class="acciones-detalle">
-                <button type="button" class="accion primaria" (click)="empezarEditar()">
+                @if (s.telefono && !s.pagoMes) {
+                  <button type="button" class="accion primaria" (click)="enviarRecordatorio(s)">
+                    <ion-icon name="logo-whatsapp" aria-hidden="true"></ion-icon>
+                    <span>Recordar cuota por WhatsApp</span>
+                  </button>
+                }
+                <button
+                  type="button"
+                  class="accion"
+                  [class.primaria]="!s.telefono || s.pagoMes"
+                  [class.outline]="s.telefono && !s.pagoMes"
+                  (click)="empezarEditar()"
+                >
                   <ion-icon name="create-outline" aria-hidden="true"></ion-icon>
                   <span>Modificar datos</span>
                 </button>
-                @if (s.telefono) {
-                  <button type="button" class="accion outline success" (click)="enviarRecordatorio(s)">
-                    <ion-icon name="logo-whatsapp" aria-hidden="true"></ion-icon>
-                    <span>Mandar mensaje por WhatsApp</span>
-                  </button>
-                }
-                <button type="button" class="accion outline" (click)="pedirBaja(s)">
-                  <ion-icon name="person-remove-outline" aria-hidden="true"></ion-icon>
-                  <span>Dar de baja</span>
-                </button>
-                <button type="button" class="accion outline danger" (click)="pedirEliminar(s)">
-                  <ion-icon name="trash-outline" aria-hidden="true"></ion-icon>
-                  <span>Eliminar socio</span>
-                </button>
               </div>
+
+              <details class="acciones-adicionales">
+                <summary>Más opciones</summary>
+                <div class="acciones-detalle">
+                  <button type="button" class="accion outline" (click)="pedirBaja(s)">
+                    <ion-icon name="person-remove-outline" aria-hidden="true"></ion-icon>
+                    <span>Dar de baja</span>
+                  </button>
+                  <button type="button" class="accion outline danger" (click)="pedirEliminar(s)">
+                    <ion-icon name="trash-outline" aria-hidden="true"></ion-icon>
+                    <span>Eliminar socio</span>
+                  </button>
+                </div>
+              </details>
             </div>
           } @else {
             <!-- ---------- Vista edición ---------- -->
@@ -226,6 +201,7 @@
                   <ion-icon name="person-outline" slot="start" color="primary" aria-hidden="true"></ion-icon>
                   <ion-input
                     label="Nombre completo"
+                    appSiguienteCampo
                     labelPlacement="floating"
                     [value]="nombreEdit()"
                     (ionInput)="nombreEdit.set($event.detail.value ?? '')"
@@ -235,6 +211,7 @@
                   <ion-icon name="call-outline" slot="start" color="primary" aria-hidden="true"></ion-icon>
                   <ion-input
                     type="tel"
+                    appSiguienteCampo
                     label="Teléfono / WhatsApp"
                     labelPlacement="floating"
                     placeholder="351 555 1234"
@@ -246,6 +223,7 @@
                   <ion-icon name="cash-outline" slot="start" color="primary" aria-hidden="true"></ion-icon>
                   <ion-input
                     type="number"
+                    appSiguienteCampo
                     inputmode="numeric"
                     min="0"
                     label="Monto de la cuota"
@@ -260,6 +238,7 @@
                   <ion-icon name="calendar-outline" slot="start" color="primary" aria-hidden="true"></ion-icon>
                   <ion-input
                     type="date"
+                    appSiguienteCampo
                     label="Fecha de ingreso"
                     labelPlacement="floating"
                     [value]="fechaIngresoEdit()"
@@ -270,6 +249,7 @@
                   <ion-icon name="calendar-clear-outline" slot="start" color="primary" aria-hidden="true"></ion-icon>
                   <ion-input
                     type="date"
+                    appSiguienteCampo
                     label="Fecha de vencimiento"
                     labelPlacement="floating"
                     [value]="fechaVencimientoEdit()"

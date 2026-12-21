@@ -12,6 +12,9 @@ import {
   logoWhatsapp, checkmarkCircle, closeCircle,
 } from 'ionicons/icons';
 import { GymService } from '../services/gym.service';
+import { HapticsService } from '../services/haptics.service';
+import { CerrarTecladoDirective } from '../directives/cerrar-teclado.directive';
+import { SiguienteCampoDirective } from '../directives/siguiente-campo.directive';
 
 @Component({
   selector: 'app-tab3',
@@ -21,6 +24,7 @@ import { GymService } from '../services/gym.service';
     ReactiveFormsModule,
     IonHeader, IonToolbar, IonTitle, IonContent,
     IonItem, IonInput, IonButton, IonIcon, IonSpinner,
+    CerrarTecladoDirective, SiguienteCampoDirective,
   ],
 })
 export class Tab3Page {
@@ -28,6 +32,7 @@ export class Tab3Page {
   private router = inject(Router);
   private toastCtrl = inject(ToastController);
   private fb = inject(NonNullableFormBuilder);
+  private haptics = inject(HapticsService);
 
   readonly guardando = signal(false);
   readonly fechaIngresoISO = GymService.hoyISO();
@@ -60,6 +65,7 @@ export class Tab3Page {
   }
   /** Atajo para los montos frecuentes. Tocar de nuevo deselecciona. */
   setMonto(monto: number): void {
+    void this.haptics.toque();
     if (this.montoSeleccionado() === monto) {
       this.montoSeleccionado.set(null);
       return;
@@ -92,6 +98,7 @@ export class Tab3Page {
   async guardar(): Promise<void> {
     if (this.form.invalid || this.guardando()) {
       this.form.markAllAsTouched();
+      void this.haptics.error();
       return;
     }
     this.guardando.set(true);
@@ -109,6 +116,8 @@ export class Tab3Page {
       montoCuota: Number(v.montoCuota) || 0,
       fechaVencimiento,
     });
+
+    void this.haptics.exito();
 
     const toast = await this.toastCtrl.create({
       message: `${v.nombre.trim()} registrado. Cuota vence el ${this.formatearPreview(fechaVencimiento)}`,

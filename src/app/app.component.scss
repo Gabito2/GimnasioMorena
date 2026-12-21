@@ -1,0 +1,40 @@
+/* Banner de conectividad: sólo aparece cuando se pierde la señal.
+   Es informativo: la app sigue funcionando porque los datos son locales. */
+.sin-red {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 16px;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--gm-texto-invertido);
+  background: var(--gm-oro-2);
+  box-shadow: var(--gm-sombra-1);
+  animation: red-entrar 220ms var(--gm-ease) both;
+
+  ion-icon {
+    font-size: 16px;
+  }
+}
+
+@keyframes red-entrar {
+  from {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sin-red {
+    animation: none;
+  }
+}
